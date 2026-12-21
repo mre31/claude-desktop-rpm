@@ -5,20 +5,32 @@ Resmî bir Anthropic projesi değildir. Bu repo Claude'un kendisini içermez, pa
 
 ## Kurulum
 
+Repoyu klonlamaya gerek yok. Terminale yapıştır:
+
 ```bash
-sudo dnf install rpm-build binutils gnupg2
-gh repo clone mre31/claude-desktop-rpm
-cd claude-desktop-rpm
-./claude-rpm.sh --install
+curl -fsSL --create-dirs -o ~/.local/bin/claude-rpm https://raw.githubusercontent.com/mre31/claude-desktop-rpm/main/claude-rpm.sh && bash ~/.local/bin/claude-rpm --install
 ```
 
-## Kullanım
+Betiği `~/.local/bin/claude-rpm` olarak kaydeder, eksik paketleri kurar, ardından Claude Desktop'ı üretip yükler.
+Kurulum adımlarında `sudo` şifreni sorar. Betiği `sudo` ile çalıştırma.
+
+## Güncelleme
+
+Aynı komutu tekrar çalıştır ya da:
+
+```bash
+bash ~/.local/bin/claude-rpm --install
+```
+
+Kurulu sürüm güncelse hiçbir şey yapmaz.
+
+## Seçenekler
 
 | Komut | Ne yapar |
 |---|---|
-| `./claude-rpm.sh` | Yeni sürüm varsa RPM üretir, kurmaz |
-| `./claude-rpm.sh --install` | Yeni sürüm varsa üretir ve kurar; güncellemek için de bu |
-| `FORCE=1 ./claude-rpm.sh` | Sürüm güncel olsa da yeniden üretir |
+| `bash ~/.local/bin/claude-rpm` | Yeni sürüm varsa RPM üretir, kurmaz |
+| `bash ~/.local/bin/claude-rpm --install` | Yeni sürüm varsa üretir ve kurar |
+| `FORCE=1 bash ~/.local/bin/claude-rpm` | Sürüm güncel olsa da yeniden üretir |
 
 İndirilen ve üretilen dosyalar `~/.cache/claude-rpm` altında durur.
 
@@ -37,4 +49,5 @@ ardından `Release` → `Packages` → `.deb` zinciri SHA256 ile doğrulanır. �
 
 ```bash
 sudo dnf remove claude-desktop
+rm -r ~/.local/bin/claude-rpm ~/.cache/claude-rpm
 ```

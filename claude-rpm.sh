@@ -10,6 +10,20 @@ REPO=$BASE/apt/stable
 FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE   # code.claude.com/docs/en/desktop-linux
 CACHE=${CLAUDE_RPM_CACHE:-${XDG_CACHE_HOME:-${HOME:-/root}/.cache}/claude-rpm}
 [[ $(uname -m) == x86_64 ]] || { echo "Yalnızca x86_64" >&2; exit 1; }
+DEPS="gtk3 libnotify nss xdg-utils at-spi2-core libdrm mesa-libgbm libxcb libsecret libXtst libuuid pipewire-libs xdg-desktop-portal glib2"
+SUDO=(); ((EUID)) && SUDO=(sudo)
+# Eksik paketleri normal depolardan (imza kontrolü açık) kurar; --install yoksa yalnızca söyler.
+need() {
+  local p miss=()
+  for p in "$@"; do rpm -q --whatprovides "$p" >/dev/null 2>&1 || miss+=("$p"); done
+  ((${#miss[@]})) || return 0
+  [[ $MODE == --install ]] || { echo "Eksik paketler: sudo dnf install ${miss[*]}" >&2; exit 1; }
+  "${SUDO[@]}" dnf -y install "${miss[@]}"
+}
+MODE=${1:-}
+[[ -z $MODE || $MODE == --install ]] || { echo "Kullanım: claude-rpm [--install]" >&2; exit 2; }
+command -v dnf >/dev/null || { echo "dnf bulunamadı; betik Fedora içindir" >&2; exit 1; }
+need rpm-build binutils gnupg2 tar xz gawk findutils
 mkdir -p "$CACHE"; T=$(mktemp -d "$CACHE/build.XXXXXX"); trap 'rm -rf -- "$T"' EXIT
 get() { curl -fsSL --retry 3 --connect-timeout 15 "$1" -o "$2"; }
 die() { echo "HATA: $*" >&2; exit 1; }
@@ -52,8 +66,7 @@ Summary: Claude Desktop (repackaged from the official .deb)
 License: Proprietary
 URL: https://claude.ai
 AutoReqProv: no
-Requires: gtk3 libnotify nss xdg-utils at-spi2-core libdrm mesa-libgbm libxcb libsecret
-Requires: libXtst libuuid pipewire-libs xdg-desktop-portal glib2
+Requires: $DEPS
 Recommends: qemu-system-x86-core edk2-ovmf virtiofsd bubblewrap socat libayatana-appindicator-gtk3
 %description
 Official Claude Desktop Linux build, locally repackaged for Fedora.
@@ -75,10 +88,10 @@ rpmbuild -bb --quiet --define "_topdir $T/rb" --define "_rpmdir $CACHE" "$T/c.sp
 RPM=$CACHE/x86_64/claude-desktop-$VER-1.local.x86_64.rpm
 echo "Hazır: $RPM"
 
-if [[ ${1:-} == --install ]]; then
-  S=(); ((EUID)) && S=(sudo)
+if [[ $MODE == --install ]]; then
+  need $DEPS
   # RPM yerel ve imzasız (kaynağı yukarıda doğrulandı); depolar kapalı olduğundan
   # imza kontrolü yalnızca bu dosya için atlanır.
-  "${S[@]}" dnf -y install --nogpgcheck --disablerepo='*' "$RPM"
+  "${SUDO[@]}" dnf -y install --nogpgcheck --disablerepo='*' "$RPM"
   find "$CACHE" -maxdepth 2 -type f \( -name 'claude-desktop_*.deb' -o -name 'claude-desktop-*.rpm' \) ! -name "*$VER*" -delete
 fi
