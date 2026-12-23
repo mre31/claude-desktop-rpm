@@ -1,54 +1,54 @@
 # claude-desktop-rpm
 
-Anthropic'in resmî Claude Desktop `.deb` paketini doğrulayıp Fedora RPM'ine çeviren betik.
-Resmî bir Anthropic projesi değildir. Bu repo Claude'un kendisini içermez, paket Anthropic'in deposundan indirilir.
+A script that verifies Anthropic's official Claude Desktop `.deb` package and converts it to a Fedora RPM.
+This is not an official Anthropic project. The repo does not contain Claude itself; the package is downloaded from Anthropic's repository.
 
-## Kurulum
+## Install
 
-Repoyu klonlamaya gerek yok. Terminale yapıştır:
+No need to clone the repo. Paste this into a terminal:
 
 ```bash
 curl -fsSL https://claude.frondev.com | bash
 ```
 
-Eksik paketleri kurar, ardından Claude Desktop'ı üretip yükler.
-Kurulum adımlarında `sudo` şifreni sorar. Komutu `sudo` ile çalıştırma.
+It installs any missing packages, then builds and installs Claude Desktop.
+It asks for your `sudo` password when needed. Do not run the command itself with `sudo`.
 
-Adres, bu repodaki [`claude-rpm.sh`](claude-rpm.sh) dosyasını verir. Tarayıcıda açılırsa bu sayfaya yönlendirir.
+The address serves [`claude-rpm.sh`](claude-rpm.sh) from this repo. Opened in a browser, it redirects to this page.
 
-## Güncelleme
+## Update
 
-Aynı komutu tekrar çalıştır. Kurulu sürüm güncelse hiçbir şey yapmaz.
+Run the same command again. It does nothing if the installed version is current.
 
-## Seçenekler
+## Options
 
-| Komut | Ne yapar |
+| Command | What it does |
 |---|---|
-| `curl -fsSL https://claude.frondev.com \| bash` | Yeni sürüm varsa üretir ve kurar |
-| `curl -fsSL https://claude.frondev.com \| bash -s -- --build` | Yeni sürüm varsa RPM üretir, kurmaz |
-| `curl -fsSL https://claude.frondev.com \| FORCE=1 bash` | Sürüm güncel olsa da yeniden üretir ve kurar |
+| `curl -fsSL https://claude.frondev.com \| bash` | Builds and installs if there is a new version |
+| `curl -fsSL https://claude.frondev.com \| bash -s -- --build` | Builds the RPM if there is a new version, without installing it |
+| `curl -fsSL https://claude.frondev.com \| FORCE=1 bash` | Rebuilds and reinstalls even if the version is current |
 
-İndirilen ve üretilen dosyalar `~/.cache/claude-rpm` altında durur.
+Downloaded and built files are kept in `~/.cache/claude-rpm`.
 
-## Doğrulama
+## Verification
 
-`Release.gpg` imzası sabitlenmiş anahtarla (`31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`) kontrol edilir,
-ardından `Release` → `Packages` → `.deb` zinciri SHA256 ile doğrulanır. Üretilen RPM imzasız olduğu için
-`--nogpgcheck` ile, diğer depolar kapalıyken kurulur.
+The `Release.gpg` signature is checked against a pinned key (`31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`),
+then the `Release` → `Packages` → `.deb` chain is verified with SHA256. The resulting RPM is unsigned, so it is
+installed with `--nogpgcheck` while all other repositories are disabled.
 
-## Kısıtlar
+## Limitations
 
-- Yalnızca x86_64. Fedora 45'te denendi.
-- Uygulama Linux'ta kendini güncellemez; betiği tekrar çalıştırmak gerekir.
+- x86_64 only. Tested on Fedora 45.
+- The app does not update itself on Linux; run the script again to update.
 
-## Kaldırma
+## Uninstall
 
 ```bash
 sudo dnf remove claude-desktop
 rm -r ~/.cache/claude-rpm
 ```
 
-## Barındırma
+## Hosting
 
-`claude.frondev.com` Hostainer üzerinde bu repodan yayınlanır; `main`'e gelen her push adresi günceller.
-`Caddyfile` ve `Staticfile` yalnızca bunun içindir.
+`claude.frondev.com` is published from this repo with Hostainer; every push to `main` updates the address.
+`Caddyfile` and `Staticfile` exist only for that.

@@ -1,4 +1,4 @@
-# claude.frondev.com: curl'e betiği verir, tarayıcıyı repoya gönderir.
+# claude.frondev.com: serves the script to curl, sends browsers to the repo.
 {
 	admin off
 	persist_config off
