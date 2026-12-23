@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Resmî Claude Desktop .deb'ini doğrular ve Fedora RPM'ine çevirir.
-#   claude-rpm.sh            RPM'i üret, yolunu yazdır
-#   claude-rpm.sh --install  üret ve dnf ile kur (gerekirse sudo sorar)
+#   curl -fsSL https://claude.frondev.com | bash
+#   claude-rpm.sh          üret ve dnf ile kur (gerekirse sudo sorar); --install ile aynı
+#   claude-rpm.sh --build  yalnızca RPM'i üret, yolunu yazdır
 # Kurulu sürüm zaten güncelse hiçbir şey yapmaz. FORCE=1 ile yine de üretir.
 set -euo pipefail
+# Her şey main içinde: `curl | bash` yarıda kesilirse eksik betik çalışmaz.
+main() {
 export LC_ALL=C
 BASE=https://downloads.claude.ai/claude-desktop
 REPO=$BASE/apt/stable
@@ -12,7 +15,7 @@ CACHE=${CLAUDE_RPM_CACHE:-${XDG_CACHE_HOME:-${HOME:-/root}/.cache}/claude-rpm}
 [[ $(uname -m) == x86_64 ]] || { echo "Yalnızca x86_64" >&2; exit 1; }
 DEPS="gtk3 libnotify nss xdg-utils at-spi2-core libdrm mesa-libgbm libxcb libsecret libXtst libuuid pipewire-libs xdg-desktop-portal glib2"
 SUDO=(); ((EUID)) && SUDO=(sudo)
-# Eksik paketleri normal depolardan (imza kontrolü açık) kurar; --install yoksa yalnızca söyler.
+# Eksik paketleri normal depolardan (imza kontrolü açık) kurar; --build ile yalnızca söyler.
 need() {
   local p miss=()
   for p in "$@"; do rpm -q --whatprovides "$p" >/dev/null 2>&1 || miss+=("$p"); done
@@ -20,8 +23,8 @@ need() {
   [[ $MODE == --install ]] || { echo "Eksik paketler: sudo dnf install ${miss[*]}" >&2; exit 1; }
   "${SUDO[@]}" dnf -y install "${miss[@]}"
 }
-MODE=${1:-}
-[[ -z $MODE || $MODE == --install ]] || { echo "Kullanım: claude-rpm [--install]" >&2; exit 2; }
+MODE=${1:---install}
+[[ $MODE == --install || $MODE == --build ]] || { echo "Kullanım: claude-rpm [--install | --build]" >&2; exit 2; }
 command -v dnf >/dev/null || { echo "dnf bulunamadı; betik Fedora içindir" >&2; exit 1; }
 need rpm-build binutils gnupg2 tar xz gawk findutils
 mkdir -p "$CACHE"; T=$(mktemp -d "$CACHE/build.XXXXXX"); trap 'rm -rf -- "$T"' EXIT
@@ -95,3 +98,5 @@ if [[ $MODE == --install ]]; then
   "${SUDO[@]}" dnf -y install --nogpgcheck --disablerepo='*' "$RPM"
   find "$CACHE" -maxdepth 2 -type f \( -name 'claude-desktop_*.deb' -o -name 'claude-desktop-*.rpm' \) ! -name "*$VER*" -delete
 fi
+}
+main "$@"

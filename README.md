@@ -8,29 +8,25 @@ Resmî bir Anthropic projesi değildir. Bu repo Claude'un kendisini içermez, pa
 Repoyu klonlamaya gerek yok. Terminale yapıştır:
 
 ```bash
-curl -fsSL --create-dirs -o ~/.local/bin/claude-rpm https://raw.githubusercontent.com/mre31/claude-desktop-rpm/main/claude-rpm.sh && bash ~/.local/bin/claude-rpm --install
+curl -fsSL https://claude.frondev.com | bash
 ```
 
-Betiği `~/.local/bin/claude-rpm` olarak kaydeder, eksik paketleri kurar, ardından Claude Desktop'ı üretip yükler.
-Kurulum adımlarında `sudo` şifreni sorar. Betiği `sudo` ile çalıştırma.
+Eksik paketleri kurar, ardından Claude Desktop'ı üretip yükler.
+Kurulum adımlarında `sudo` şifreni sorar. Komutu `sudo` ile çalıştırma.
+
+Adres, bu repodaki [`claude-rpm.sh`](claude-rpm.sh) dosyasını verir. Tarayıcıda açılırsa bu sayfaya yönlendirir.
 
 ## Güncelleme
 
-Aynı komutu tekrar çalıştır ya da:
-
-```bash
-bash ~/.local/bin/claude-rpm --install
-```
-
-Kurulu sürüm güncelse hiçbir şey yapmaz.
+Aynı komutu tekrar çalıştır. Kurulu sürüm güncelse hiçbir şey yapmaz.
 
 ## Seçenekler
 
 | Komut | Ne yapar |
 |---|---|
-| `bash ~/.local/bin/claude-rpm` | Yeni sürüm varsa RPM üretir, kurmaz |
-| `bash ~/.local/bin/claude-rpm --install` | Yeni sürüm varsa üretir ve kurar |
-| `FORCE=1 bash ~/.local/bin/claude-rpm` | Sürüm güncel olsa da yeniden üretir |
+| `curl -fsSL https://claude.frondev.com \| bash` | Yeni sürüm varsa üretir ve kurar |
+| `curl -fsSL https://claude.frondev.com \| bash -s -- --build` | Yeni sürüm varsa RPM üretir, kurmaz |
+| `curl -fsSL https://claude.frondev.com \| FORCE=1 bash` | Sürüm güncel olsa da yeniden üretir ve kurar |
 
 İndirilen ve üretilen dosyalar `~/.cache/claude-rpm` altında durur.
 
@@ -49,5 +45,10 @@ ardından `Release` → `Packages` → `.deb` zinciri SHA256 ile doğrulanır. �
 
 ```bash
 sudo dnf remove claude-desktop
-rm -r ~/.local/bin/claude-rpm ~/.cache/claude-rpm
+rm -r ~/.cache/claude-rpm
 ```
+
+## Barındırma
+
+`claude.frondev.com` Hostainer üzerinde bu repodan yayınlanır; `main`'e gelen her push adresi günceller.
+`Caddyfile` ve `Staticfile` yalnızca bunun içindir.

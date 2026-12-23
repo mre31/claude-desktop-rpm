@@ -1,0 +1,30 @@
+# claude.frondev.com: curl'e betiği verir, tarayıcıyı repoya gönderir.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:{$PORT:80} {
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Cache-Control "no-store"
+	}
+
+	@browser {
+		path /
+		header Accept *text/html*
+	}
+	redir @browser https://github.com/mre31/claude-desktop-rpm 302
+
+	handle / {
+		rewrite * /claude-rpm.sh
+		header Content-Type "text/plain; charset=utf-8"
+		file_server
+	}
+
+	handle {
+		respond 404
+	}
+}
