@@ -1,0 +1,7 @@
+{
+  "name": "claude-desktop-rpm",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp claude-rpm.sh dist/index.html && cp hostainer.static.json dist/"
+  }
+}

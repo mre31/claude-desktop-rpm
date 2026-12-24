@@ -52,3 +52,11 @@ rm -r ~/.cache/claude-rpm
 
 `claude.frondev.com` is published from this repo with Hostainer; every push to `main` updates the address.
 `Caddyfile` and `Staticfile` exist only for that.
+
+## Hosting
+
+Run `npm ci && npm run build` and publish only `dist` with Hostainer's static
+runtime and SPA fallback disabled. The index file is a byte-for-byte copy
+of the shell script. The agent must support `hostainer.static.json` so the
+response is plain text and requests accepting HTML redirect to GitHub.
+The Caddyfile is retained for standalone hosting.
